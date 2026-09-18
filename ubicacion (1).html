@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compartir Ubicación – DirecTV</title>
+<style>
+  :root {
+    --bg: #f7f8fc;
+    --card: #ffffff;
+    --primary: #003087;
+    --accent: #0073e6;
+    --success: #00875a;
+    --danger: #c0392b;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --border: #e2e8f0;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.09);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 24px 16px 40px;
+    color: var(--text);
+  }
+
+  header {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .logo-badge {
+    background: var(--primary);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 6px 14px;
+    border-radius: 8px;
+  }
+
+  .agent-label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .icon-wrap {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #e8f0fe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
+
+  .icon-wrap svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--primary);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .status-box {
+    margin-top: 24px;
+    border-radius: 12px;
+    padding: 20px;
+    display: none;
+    border: 1px solid var(--border);
+  }
+
+  .status-box.visible { display: block; }
+
+  .status-box.success {
+    background: #f0faf6;
+    border-color: #a3e6c8;
+  }
+
+  .status-box.error {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+
+  .status-box.loading {
+    background: #f0f4ff;
+    border-color: #c7d7fc;
+  }
+
+  .status-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .success .status-title { color: var(--success); }
+  .error .status-title { color: var(--danger); }
+  .loading .status-title { color: var(--accent); }
+
+  .data-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 12px;
+    font-size: 14px;
+  }
+
+  .data-label {
+    color: var(--muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .data-value {
+    color: var(--text);
+    font-weight: 600;
+    word-break: break-all;
+  }
+
+  .map-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+
+  .map-link:hover { background: #f0f4ff; }
+
+  .copy-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .copy-btn:active { opacity: 0.85; }
+
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid #c7d7fc;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .note {
+    margin-top: 20px;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+    padding: 0 4px;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">DirecTV</div>
+  <span class="agent-label">Agente de ventas</span>
+</header>
+
+<div class="card">
+  <div class="icon-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0073e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+      <circle cx="12" cy="10" r="3"/>
+    </svg>
+  </div>
+
+  <h1>¿Dónde instalamos<br>tu DirecTV?</h1>
+  <p class="subtitle">Tocá el botón y compartí tu ubicación para que el técnico pueda encontrarte fácilmente.</p>
+
+  <div style="margin-bottom:16px">
+    <label style="display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px">Tu nombre (opcional)</label>
+    <input type="text" id="nombreCliente" placeholder="Ej: Juan García" style="width:100%;padding:13px 16px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;color:var(--text);background:var(--bg);outline:none;transition:border-color 0.15s" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+  </div>
+
+  <button class="btn btn-primary" id="btnUbicar" onclick="obtenerUbicacion()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+    </svg>
+    Compartir mi ubicación
+  </button>
+
+  <div class="status-box loading" id="statusLoading">
+    <div class="status-title">
+      <div class="spinner"></div>
+      Obteniendo ubicación…
+    </div>
+  </div>
+
+  <div class="status-box success" id="statusOk">
+    <div class="status-title">
+      ✅ Ubicación obtenida
+    </div>
+    <div class="data-grid" id="dataGrid"></div>
+    <a id="mapLink" href="#" target="_blank" class="map-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+      </svg>
+      Ver en Google Maps
+    </a>
+    <button class="copy-btn" onclick="copiarDatos()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+      <span id="copyLabel">Copiar datos para el agente</span>
+    </button>
+  </div>
+
+  <div class="status-box error" id="statusError">
+    <div class="status-title" style="color:#c0392b">
+      ⚠️ No se pudo obtener
+    </div>
+    <p style="font-size:14px;color:#6b7280;line-height:1.5" id="errorMsg"></p>
+  </div>
+
+  <div class="divider"></div>
+  <p class="note">Tu ubicación solo es utilizada para coordinar la instalación con el técnico de DirecTV. No se almacena en ningún servidor.</p>
+</div>
+
+<script>
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzkqIMhHJJRWfVSdnLh-V2bLGo87Z7pVk9dwX84_kptLWVZCFgOmpLcd-fk7dlbVDjcYw/exec';
+let datosUbicacion = null;
+
+async function enviarASheets(datos) {
+  try {
+    await fetch(SHEETS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datos)
+    });
+    return true;
+  } catch { return false; }
+}
+
+async function obtenerIP() {
+  try {
+    const r = await fetch('https://api.ipify.org?format=json');
+    const d = await r.json();
+    return d.ip || '—';
+  } catch { return '—'; }
+}
+
+async function obtenerUbicacion() {
+  const btn = document.getElementById('btnUbicar');
+  btn.disabled = true;
+
+  ocultarTodos();
+  mostrar('statusLoading');
+
+  if (!navigator.geolocation) {
+    ocultarTodos();
+    mostrar('statusError');
+    document.getElementById('errorMsg').textContent = 'Tu navegador no soporta geolocalización. Intentá desde Chrome o Safari en tu celular.';
+    btn.disabled = false;
+    return;
+  }
+
+  const ip = await obtenerIP();
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+      const ts = new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour12: false });
+      const nombre = document.getElementById('nombreCliente').value.trim() || '—';
+
+      datosUbicacion = { lat, lng, accuracy: Math.round(accuracy), ip, ts, nombre };
+
+      const grid = document.getElementById('dataGrid');
+      grid.innerHTML = `
+        ${nombre !== '—' ? `<span class="data-label">Nombre</span><span class="data-value">${nombre}</span>` : ''}
+        <span class="data-label">Latitud</span><span class="data-value">${lat.toFixed(6)}</span>
+        <span class="data-label">Longitud</span><span class="data-value">${lng.toFixed(6)}</span>
+        <span class="data-label">Precisión</span><span class="data-value">±${Math.round(accuracy)} m</span>
+        <span class="data-label">IP</span><span class="data-value">${ip}</span>
+        <span class="data-label">Fecha/hora</span><span class="data-value">${ts}</span>
+        <span class="data-label">Enviado</span><span class="data-value" id="sheetStatus">Enviando…</span>
+      `;
+
+      document.getElementById('mapLink').href = `https://www.google.com/maps?q=${lat},${lng}`;
+
+      ocultarTodos();
+      mostrar('statusOk');
+      btn.textContent = '✓ Listo';
+
+      enviarASheets(datosUbicacion).then(ok => {
+        const el = document.getElementById('sheetStatus');
+        if (el) el.textContent = ok ? '✅ Registrado en planilla' : '⚠️ No se pudo enviar';
+      });
+    },
+    (err) => {
+      ocultarTodos();
+      mostrar('statusError');
+      const msgs = {
+        1: 'Permiso denegado. Cuando el navegador lo pida, tocá "Permitir" para compartir tu ubicación.',
+        2: 'No se pudo detectar la señal GPS. Asegurate de tener el GPS activado.',
+        3: 'Se agotó el tiempo. Intentá de nuevo en un lugar con mejor señal.'
+      };
+      document.getElementById('errorMsg').textContent = msgs[err.code] || 'Error desconocido. Intentá de nuevo.';
+      btn.disabled = false;
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+
+function copiarDatos() {
+  if (!datosUbicacion) return;
+  const { lat, lng, accuracy, ip, ts } = datosUbicacion;
+  const texto = `📍 Ubicación del cliente\nLatitud: ${lat.toFixed(6)}\nLongitud: ${lng.toFixed(6)}\nPrecisión: ±${accuracy} m\nIP: ${ip}\nFecha/hora: ${ts}\nMaps: https://www.google.com/maps?q=${lat},${lng}`;
+  
+  navigator.clipboard.writeText(texto).then(() => {
+    const lbl = document.getElementById('copyLabel');
+    lbl.textContent = '¡Copiado!';
+    setTimeout(() => lbl.textContent = 'Copiar datos para el agente', 2000);
+  }).catch(() => {
+    prompt('Copiá este texto:', texto);
+  });
+}
+
+function mostrar(id) { document.getElementById(id).classList.add('visible'); }
+function ocultarTodos() {
+  ['statusLoading','statusOk','statusError'].forEach(id => {
+    document.getElementById(id).classList.remove('visible');
+  });
+}
+</script>
+</body>
+</html>
